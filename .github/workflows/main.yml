@@ -1,0 +1,38 @@
+
+name: Build ONS DEVICE PSP
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download Source
+        uses: actions/checkout@v4
+
+      - name: Build EBOOT.PBP with PSPDEV
+        run: |
+          docker pull pspdev/pspdev:latest
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/src" \
+            -w /src \
+            pspdev/pspdev:latest \
+            sh -lc "make clean || true; make"
+
+      - name: Check EBOOT
+        run: |
+          test -s EBOOT.PBP
+          echo "EBOOT.PBP BERHASIL DIBUAT"
+
+      - name: Upload EBOOT Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ONS-DEVICE-EBOOT
+          path: EBOOT.PBP
+          if-no-files-found: error
+          
